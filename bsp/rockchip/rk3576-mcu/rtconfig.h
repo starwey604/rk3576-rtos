@@ -221,6 +221,7 @@
 /* Enable SPI */
 
 #define RT_USING_SPI0
+#define RT_USING_SPI1
 #define RT_USING_SPI4
 #define RT_USING_PWM0
 #define RT_USING_SARADC

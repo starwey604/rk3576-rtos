@@ -71,6 +71,11 @@ void rt_hw_iomux_config(void)
     pwm0_ch0_m0_iomux_config();
 #endif
 #ifdef RT_USING_SPI
+#ifdef RT_USING_SPI1
+    /* LBC3 HAT: SPI1_M0 SCLK/MOSI/MISO/CS0, header 23/19/21/24. */
+    HAL_PINCTRL_SetIOMUX(GPIO_BANK1, GPIO_PIN_B4 | GPIO_PIN_B5 |
+                         GPIO_PIN_B6 | GPIO_PIN_B7, PIN_CONFIG_MUX_FUNC11);
+#endif
     spi4_m3_iomux_config();
     spi0_m0_iomux_config();
 #endif

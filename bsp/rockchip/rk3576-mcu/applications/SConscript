@@ -4,10 +4,18 @@ from building import *
 
 cwd     = os.path.join(str(Dir('#')), 'applications')
 src     = Glob('*.c')
-CPPPATH = [cwd, str(Dir('#'))]
+workspace = os.path.abspath(os.path.join(cwd, '../../../../../..'))
+zenith = os.environ.get('ZENITH_ROOT', os.path.join(workspace, 'zenith'))
+rpshm = os.environ.get('RPSHM_ROOT', os.path.join(workspace, 'rpshm'))
+CPPPATH = [cwd, str(Dir('#')), os.path.join(zenith, 'runtime/libs/amp_shm/include'),
+           os.path.join(rpshm, 'include')]
+defines = []
+if os.path.isfile(os.path.join(cwd, 'amp_shm_bench.c')):
+    defines.append('LBC_AMP_BENCH')
+    CPPPATH += [os.path.join(rpshm, 'tests/rk3576'), os.path.join(rpshm, 'platforms/rk3576')]
 src += Glob('kiss_fft/*.c')
 
-group = DefineGroup('Applications', src, depend = [''], CPPPATH = CPPPATH)
+group = DefineGroup('Applications', src, depend = [''], CPPPATH = CPPPATH, LOCAL_CPPDEFINES = defines)
 
 list = os.listdir(cwd)
 for d in list:
