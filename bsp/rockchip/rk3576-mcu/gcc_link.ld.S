@@ -3,6 +3,9 @@
 MEMORY
 {
     DDR   (rxw) : ORIGIN = 0x00000000, LENGTH = 512K
+    /* Immutable .data load image inside Linux's 1 MiB firmware reservation.
+     * A core-only reset does not reload DDR from the FIT image. */
+    DATA_INIT (r) : ORIGIN = 0x00080000, LENGTH = 64K
     LINUX_ATAGS (rxw) : ORIGIN = 0x20000000, LENGTH = 0x2000 /* shared memory for linux atags */
 #ifdef RT_ROCKCHIP_MOS
     LINUX_RPMSG (rxw) : ORIGIN = 0x24800000, LENGTH = 0xC00000 /* shared memory for linux rpmsg */
@@ -119,14 +122,19 @@ SECTIONS
         . = ALIGN(4);
         /* All data end */
         __data_end__ = .;
-    } > DDR
+    } > DDR AT > DATA_INIT
 
-    .copy.table :
+    .copy.table : AT(ADDR(.copy.table))
     {
         . = ALIGN(4);
         __copy_table_start__ = .;
+        LONG (LOADADDR(.data))
+        LONG (ADDR(.data))
+        LONG (SIZEOF(.data))
         __copy_table_end__ = .;
     } > DDR
+
+    ASSERT((SIZEOF(.data) % 4) == 0, ".data copy requires whole words")
 
     .zero.table :
     {

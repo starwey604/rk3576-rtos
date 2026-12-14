@@ -2,6 +2,11 @@ Import('RTT_ROOT')
 Import('rtconfig')
 from building import *
 
+# Explicit standalone build; the default legacy applications remain unchanged.
+if os.environ.get('RPSHM_APP') == 'standalone':
+    group = SConscript(os.path.join(os.environ['RPSHM_ROOT'], 'platforms/rk3576/standalone/SConscript'))
+    Return('group')
+
 cwd     = os.path.join(str(Dir('#')), 'applications')
 src     = Glob('*.c')
 workspace = os.path.abspath(os.path.join(cwd, '../../../../../..'))
